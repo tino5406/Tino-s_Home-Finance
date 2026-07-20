@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="h-full xl:h-screen">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>青安 3.0 房貸與家庭財務終極模擬器 (動態分享網址版)</title>
+    <!-- 引入高品質 Icon 與字型 -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        /* 自訂美觀捲軸 */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 1);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: rgba(99, 102, 241, 0.4);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background-color: rgba(99, 102, 241, 0.7);
+        }
+        
+        /* 強制所有輸入框保持深黑背景與明亮字體，防止預設樣式覆蓋 */
+        input, select {
+            background-color: rgb(2 6 23) !important;
+            color: rgb(255 255 255) !important;
+            border-color: rgb(51 65 85) !important;
+        }
+        input:focus, select:focus {
+            border-color: rgb(99 102 241) !important;
+            outline: none !important;
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.4) !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen xl:h-screen xl:overflow-hidden flex flex-col">
+
+<!-- 吐司通知元件 (用來替代 forbidden 的 alert) -->
+<div id="toast-container" class="fixed top-5 left-1/2 transform -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+<!-- 互動式：如何擁有正常分享網址之教學彈窗 (Modal) -->
+<div id="modal-guide" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4 transition-all duration-300">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
+        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+            <h3 class="text-base font-black text-white flex items-center gap-2">
+                <span class="material-icons text-indigo-400">help_outline</span>
+                如何取得「正常乾淨網址」傳給家人？
+            </h3>
+            <button id="btn-close-modal" class="text-slate-400 hover:text-white transition-colors">
+                <span class="material-icons">close</span>
+            </button>
+        </div>
+        
+        <p class="text-xs text-slate-300 leading-relaxed">
+            您好！目前您正在「AI 預覽沙盒」中執行本模擬器，此時產生的分享網址會包含 AI 平台的暫時性代碼，不適合永久分享給家人。
+            <br><strong class="text-indigo-300">只需簡單三步，您就能擁有一個終身免費、完全屬於您的精美專屬網站：</strong>
+        </p>
+
+        <div class="space-y-3.5 text-xs text-slate-300">
+            <!-- 步驟 1 -->
+            <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-1.5">
+                <div class="font-bold text-white flex items-center gap-1.5">
+                    <span class="bg-indigo-600 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold">1</span>
+                    複製本頁面的完整代碼並儲存
+                </div>
+                <p class="text-slate-400 text-[11px]">
+                    請複製此視窗右側編輯器（Editor）內的所有程式碼，在電腦上新增一個純文字檔，貼上代碼，並將檔案命名為 <code class="bg-slate-900 text-indigo-300 px-1 py-0.5 rounded font-mono">index.html</code>。
+                </p>
+                <button id="btn-copy-code-direct" class="px-2.5 py-1.5 bg-slate-900 border border-slate-700 text-slate-200 rounded hover:bg-slate-800 transition-colors text-[10px] font-bold flex items-center gap-1">
+                    <span class="material-icons text-[12px]">content_copy</span>
+                    一鍵複製此網頁全部代碼 (以供儲存)
+                </button>
+            </div>
+
+            <!-- 步驟 2 -->
+            <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-1.5">
+                <div class="font-bold text-white flex items-center gap-1.5">
+                    <span class="bg-indigo-600 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold">2</span>
+                    上傳到免費用戶網頁託管平台 (無廣告)
+                </div>
+                <p class="text-slate-400 text-[11px]">
+                    打開瀏覽器前往 <a href="https://app.netlify.com/drop" target="_blank" class="text-indigo-400 underline font-bold hover:text-indigo-300">Netlify Drop (點擊開啟)</a>。
+                    將您剛剛儲存的 <code class="bg-slate-900 text-indigo-300 px-1 py-0.5 rounded font-mono">index.html</code> 拖曳到該網頁的虛線框框內，只需 3 秒鐘，平台就會免費為您生成一個精美的永久專屬網址 (例如：<code class="text-emerald-400">https://your-site.netlify.app</code>)！
+                </p>
+            </div>
+
+            <!-- 步驟 3 -->
+            <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-1.5">
+                <div class="font-bold text-white flex items-center gap-1.5">
+                    <span class="bg-indigo-600 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold">3</span>
+                    貼回基底網址，生成乾淨的家人分享網址
+                </div>
+                <p class="text-slate-400 text-[11px]">
+                    拿到該網址後，貼回左側面板的「自訂部署網址」中，再點擊「產生分享網址」。未來你調整完任何薪資、貸款，產生出來的網址就會是極度精簡、任何人都能點開的正常連結！
+                </p>
+            </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-800 flex justify-end">
+            <button id="btn-close-modal-footer" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-lg transition-colors">
+                我知道了，開始設定
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 頂部即時導航與 HUD 面板 -->
+<div class="flex-none bg-slate-900 border-b border-slate-800 px-4 py-4 lg:px-6 shadow-lg z-10">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 flex-wrap">
+                <span class="material-icons text-indigo-400">donut_large</span>
+                <h1 class="text-lg lg:text-xl font-black text-white tracking-tight">青安 3.0 房貸與家庭財務終極模擬器</h1>
+                <span class="bg-indigo-900/80 text-indigo-300 text-[10px] lg:text-xs font-semibold px-2.5 py-0.5 rounded-full border border-indigo-700 font-mono">四合一貸款消長模型 (2026/7/26 首扣)</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">
+                專為新婚家庭量身打造：支援全網址配置分享，一鍵複製與還原所有家庭財務規劃設定。
+            </p>
+        </div>
+        
+        <!-- 頂部即時數據 HUD -->
+        <div class="grid grid-cols-3 gap-2 bg-slate-950 p-2 rounded-xl border border-slate-800 text-center min-w-full lg:min-w-[360px]">
+            <div>
+                <div class="text-[9px] text-slate-400 font-medium">前2年必要月扣 (含車/學)</div>
+                <div id="hud-grace-pay" class="text-xs lg:text-sm font-black text-emerald-400 font-mono">NT$ --</div>
+            </div>
+            <div class="border-x border-slate-800">
+                <div class="text-[9px] text-slate-400 font-medium">第3年起房貸月繳 (不含裝/保)</div>
+                <div id="hud-full-pay" class="text-xs lg:text-sm font-black text-blue-400 font-mono">NT$ --</div>
+            </div>
+            <div>
+                <div class="text-[9px] text-slate-400 font-medium font-bold text-indigo-300">65歲實質資產 (扣除通膨)</div>
+                <div id="hud-retirement" class="text-xs lg:text-sm font-black text-indigo-400 font-mono">NT$ --</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 主內容區：在手機/平板上是自然排版（自然捲動），在電腦上保持左右分欄 -->
+<div class="flex-1 flex flex-col xl:flex-row xl:overflow-hidden">
+    
+    <!-- 左側控制面板 (在手機上為自然高度，電腦上可上下獨立滑動) -->
+    <div class="w-full xl:w-[450px] flex-none border-b xl:border-b-0 xl:border-r border-slate-800 bg-slate-900 xl:overflow-y-auto custom-scrollbar p-5 space-y-5">
+        
+        <!-- 6. 存檔與分享系統 -->
+        <div class="bg-indigo-950/40 p-4 rounded-xl border border-indigo-500/30 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xs font-black text-indigo-200 border-l-4 border-indigo-400 pl-2 uppercase tracking-wider flex items-center gap-1.5">
+                    <span>網址參數分享與部署系統</span>
+                    <span class="material-icons text-indigo-300 text-xs">share</span>
+                </h3>
+                <button id="btn-open-guide" class="text-[10px] text-indigo-300 bg-indigo-900/60 border border-indigo-700 rounded px-1.5 py-0.5 hover:bg-indigo-800 transition-colors flex items-center gap-0.5">
+                    <span class="material-icons text-[10px]">help_outline</span>
+                    如何傳給家人？
+                </button>
+            </div>
+            <p class="text-[10px] text-indigo-300 leading-relaxed">
+                修改下方所有的財務設定後，可直接產生專屬網址傳給另一半或存檔。未來點開該網址，即可瞬間還原所有數字！
+            </p>
+            
+            <div class="space-y-2">
+                <!-- 自訂基底網址設定欄位 -->
+                <div class="space-y-1">
+                    <label class="block text-[9px] text-indigo-300 font-bold">自訂部署網址 (可選，上傳後填寫此欄傳給家人)</label>
+                    <input type="text" id="input-custom-base-url" class="w-full bg-slate-950 border border-indigo-900/40 rounded p-1.5 text-[10px] text-white font-mono" placeholder="例如: https://myhouse.netlify.app">
+                    <p class="text-[8px] text-slate-500 leading-none">※ 若留空，則會自動使用當前瀏覽器的網址列作為基底網址。</p>
+                </div>
+
+                <button id="btn-generate-share" class="w-full p-2.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow">
+                    <span class="material-icons text-sm">link</span>
+                    產生並複製專屬配置分享網址
+                </button>
+                <div class="relative">
+                    <input type="text" id="input-share-url" readonly class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-[10px] text-slate-400 font-mono pr-12 focus:outline-none" placeholder="點擊上方按鈕產生網址...">
+                    <button id="btn-copy-manual" class="absolute right-1 top-1 bottom-1 px-2 bg-slate-900 border border-slate-700 text-xs text-slate-300 rounded hover:text-white transition-colors">
+                        複製
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1. 夫妻獨立收入表格 -->
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-4">
+            <h3 class="text-xs font-black text-white border-l-4 border-indigo-500 pl-2 uppercase tracking-wider flex items-center justify-between">
+                <span>1. 夫妻獨立年化收入配置</span>
+                <span class="material-icons text-slate-500 text-sm">payments</span>
+            </h3>
+            
+            <!-- 您的收入 -->
+            <div class="p-3 bg-slate-900 rounded-lg border border-slate-800/80 space-y-3">
+                <div class="font-bold text-indigo-400 flex items-center gap-1 text-xs">
+                    <span class="material-icons text-xs">person</span>
+                    <span>您的工作與兼職</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] text-slate-400 mb-1">白天工作月薪 (NT$)</label>
+                        <input type="number" id="input-my-salary" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-xs font-semibold text-white" value="51000">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-slate-400 mb-1">全年年薪月數</label>
+                        <input type="number" id="input-my-months" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-xs text-white" value="15.68" step="0.01">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] text-slate-400 mb-1">兼職 1 月收入 (NT$)</label>
+                        <input type="number" id="input-my-parttime-1" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-xs text-white" value="23000">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-slate-400 mb-1">兼職 2 月收入 (NT$)</label>
+                        <input type="number" id="input-my-parttime-2" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-xs text-white" value="8000">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] text-indigo-300 font-bold mb-1">預計兼職年數 (年)</label>
+                        <input type="number" id="input-my-parttime-years" class="w-full bg-slate-950 border border-indigo-900/60 rounded p-1.5 text-xs text-white font-bold" value="10" min="0" max="40">
+                    </div>
+                </div>
+                
+                <!-- 【動態總結：老公】 -->
+                <div class="p-2 bg-slate-950 rounded border border-indigo-900/50 text-[10px] text-indigo-300 font-mono space-y-0.5">
+                    <div class="flex justify-between">
+                        <span>老公月實領 (兼職期間):</span>
+                        <span id="husband-summary-avg" class="font-bold">NT$ 0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>老公月實領 (兼職結束):</span>
+                        <span id="husband-summary-no-pt" class="font-bold text-slate-400">NT$ 0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>老公首年總收入:</span>
+                        <span id="husband-summary-annual" class="font-bold text-slate-400">NT$ 0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 太太的收入 -->
+            <div class="p-3 bg-slate-900 rounded-lg border border-slate-800/80 space-y-3">
+                <div class="font-bold text-pink-400 flex items-center gap-1 text-xs">
+                    <span class="material-icons text-xs">person_outline</span>
+                    <span>太太的工作與兼職</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] text-slate-400 mb-1">白天工作月薪 (NT$)</label>
+                        <input type="number" id="input-wife-salary" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-xs font-semibold text-white" value="62000">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-slate-400 mb-1">全年年薪月數</label>
+                        <input type="number" id="input-wife-months" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-xs text-white" value="13">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] text-slate-400 mb-1">兼職 1 月收入 (NT$)</label>
+                        <input type="number" id="input-wife-parttime-1" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-xs text-white" value="17000">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-slate-400 mb-1">兼職 2 月收入 (NT$)</label>
+                        <input type="number" id="input-wife-parttime-2" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-xs text-white" value="0">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] text-pink-300 font-bold mb-1">預計兼職年數 (年)</label>
+                        <input type="number" id="input-wife-parttime-years" class="w-full bg-slate-950 border border-pink-900/60 rounded p-1.5 text-xs text-white font-bold" value="10" min="0" max="40">
+                    </div>
+                </div>
+                
+                <!-- 【動態總結：老婆】 -->
+                <div class="p-2 bg-slate-950 rounded border border-pink-900/50 text-[10px] text-pink-300 font-mono space-y-0.5">
+                    <div class="flex justify-between">
+                        <span>老婆月實領 (兼職期間):</span>
+                        <span id="wife-summary-avg" class="font-bold">NT$ 0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>老婆月實領 (兼職結束):</span>
+                        <span id="wife-summary-no-pt" class="font-bold text-slate-400">NT$ 0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>老婆首年總收入:</span>
+                        <span id="wife-summary-annual" class="font-bold text-slate-400">NT$ 0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. 四合一貸款條件手動輸入 -->
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+            <h3 class="text-xs font-black text-white border-l-4 border-indigo-500 pl-2 uppercase tracking-wider flex items-center justify-between">
+                <span>2. 四合一貸款條件輸入</span>
+                <span class="material-icons text-slate-500 text-sm">receipt_long</span>
+            </h3>
+            
+            <div class="space-y-3 text-[11px]">
+                <!-- ① 政府優惠房貸 -->
+                <div class="p-2.5 bg-slate-900 rounded border border-slate-800/80 space-y-1.5">
+                    <div class="font-bold text-indigo-300 flex justify-between">
+                        <span>① 政府優惠房貸 (一胎青安)</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <label class="text-slate-400 text-[10px]">貸款金額 (元)</label>
+                            <input type="number" id="loan-qingan-amount" class="w-full bg-slate-950 border border-slate-800 rounded p-1 text-[11px] text-white font-semibold" value="10000000">
+                        </div>
+                        <div>
+                            <label class="text-slate-400 text-[10px]">基準利率 (%)</label>
+                            <input type="number" id="loan-qingan-rate" class="w-full bg-slate-950 border border-slate-800 rounded p-1 text-[11px] text-white" value="2.275" step="0.001">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <label class="text-slate-400 text-[10px]">年限 / 寬限期 (年)</label>
+                            <div class="flex gap-1">
+                                <input type="number" id="loan-qingan-term" class="w-1/2 bg-slate-950 border border-slate-800 rounded p-1 text-[11px] text-white text-center font-bold" value="40">
+                                <input type="number" id="loan-qingan-grace" class="w-1/2 bg-slate-950 border border-slate-800 rounded p-1 text-[11px] text-white text-center font-bold" value="2">
+                            </div>
+                        </div>
+                        <div class="text-[9px] text-slate-400 flex flex-col justify-end">
+                            <span>※ 前3年新青安地板1.775%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ② 一般自辦房貸 -->
+                <div class="p-2.5 bg-slate-900 rounded border border-slate-800/80 space-y-1.5">
+                    <div class="font-bold text-indigo-300">② 一般自辦房貸 (二胎)</div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <label class="text-slate-400 text-[10px]">貸款金額 (元)</label>
+                            <input type="number" id="loan-private-amount" class="w-full bg-slate-950 border border-slate-800 rounded p-1 text-[11px] text-white font-semibold" value="2350000">
+                        </div>
+                        <div>
+                            <label class="text-slate-400 text-[10px]">貸款利率 (%)</label>
+                            <input type="number" id="loan-private-rate" class="w-full bg-slate-950 border border-slate-800 rounded p-1 text-[11px] text-white" value="2.6" step="0.05">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <label class="text-slate-400 text-[10px]">年限 / 寬限期 (年)</label>
+                            <div class="flex gap-1">
+                                <input type="number" id="loan-private-term" class="w-1/2 bg-slate-950 border border-slate-800 rounded p-1 text-[11px] text-white text-center font-bold" value="40">
+                                <input type="number" id="loan-private-grace" class="w-1/2 bg-slate-950 border border-slate-800 rounded p-1 text-[11px] text-white text-center font-bold" value="2">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ③ 房屋保費貸款 -->
+                <div class="p-2.5 bg-slate-900 rounded border border-slate-800/80 space-y-1.5">
+                    <div class="font-bold text-indigo-300">③ 房屋保費貸款 (三胎)</div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <label class="text-slate-400 text-[10px]">貸款金額 (元)</label>
+                            <input type="number" id="loan-insurance-amount" class="w-full bg-slate-950 border border-slate-800 rounded p-1 text-[11px] text-white font-semibold" value="210000">
+                        </div>
+                        <div>
+                            <label class="text-slate-400 text-[10px]">貸款利率 (%)</label>
+                            <input type="number" id="loan-insurance-rate" class="w-full bg-slate-950 border border-slate-800 rounded p-1 text-[11px] text-white" value="2.6" step="0.05">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <label class="text-slate-400 text-[10px]">年限 / 寬限期 (年)</label>
+                            <div class="flex gap-1">
+                                <input type="number" id="loan-insurance-term" class="w-1/2 bg-slate-950 border border-slate-800 rounded p-1 text-[11px] text-white text-center font-bold" value="20">
+                                <input type="number" id="loan-insurance-grace" class="w-1/2 bg-slate-950 border border-slate-800 rounded p-1 text-[11px] text-white text-center font-bold" value="0" disabled>
+                            </div>
+                        </div>
+                        <div class="text-[9px] text-pink-400 flex flex-col justify-end">
+                            <span>※ 無寬限期，首月起攤還</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ④ 房屋裝潢貸款 -->
+                <div class="p-2.5 bg-slate-900 rounded border border-slate-800/80 space-y-1.5">
+                    <div class="font-bold text-indigo-300">④ 房屋裝潢貸款 (四胎)</div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <label class="text-slate-400 text-[10px]">貸款金額 (元)</label>
+                            <input type="number" id="loan-renovation-amount" class="w-full bg-slate-950 border border-slate-800 rounded p-1 text-[11px] text-white font-semibold" value="1500000">
+                        </div>
+                        <div>
+                            <label class="text-slate-400 text-[10px]">貸款利率 (%)</label>
+                            <input type="number" id="loan-renovation-rate" class="w-full bg-slate-950 border border-slate-800 rounded p-1 text-[11px] text-white" value="2.7" step="0.05">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <label class="text-slate-400 text-[10px]">年限 / 寬限期 (年)</label>
+                            <div class="flex gap-1">
+                                <input type="number" id="loan-renovation-term" class="w-1/2 bg-slate-950 border border-slate-800 rounded p-1 text-[11px] text-white text-center font-bold" value="7">
+                                <input type="number" id="loan-renovation-grace" class="w-1/2 bg-slate-950 border border-slate-800 rounded p-1 text-[11px] text-white text-center font-bold" value="0" disabled>
+                            </div>
+                        </div>
+                        <div class="text-[9px] text-amber-400 flex flex-col justify-end">
+                            <span>※ 無寬限期，首月起攤還</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 【動態總結：貸款繳款三階段】 -->
+                <div class="p-3 bg-slate-950 rounded-lg border border-indigo-900/60 text-[10px] text-indigo-200 font-mono space-y-1.5">
+                    <div class="font-bold text-indigo-400 text-xs border-b border-indigo-950 pb-1 flex items-center gap-1">
+                        <span class="material-icons text-xs">analytics</span>
+                        <span>四合一貸款月繳三階段動態總結</span>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-emerald-400 font-semibold">1. 前兩年 (第1-24期) 總房貸:</span>
+                            <span id="loan-summary-p1" class="font-bold text-emerald-400 text-[11px]">NT$ 0</span>
+                        </div>
+                        <div class="text-[9px] text-slate-500 pl-2 leading-tight">
+                            • (一二胎寬限期只繳息 + 三四胎本息無寬限)
+                        </div>
+                    </div>
+                    <div class="space-y-1 pt-1 border-t border-slate-900">
+                        <div class="flex justify-between">
+                            <span class="text-blue-300 font-semibold">2. 第3-20年 (第25-240期) 總房貸:</span>
+                            <span id="loan-summary-p2" class="font-bold text-blue-300 text-[11px]">NT$ 0</span>
+                        </div>
+                        <div class="text-[9px] text-slate-400 pl-2 leading-tight space-y-0.5">
+                            <div class="flex justify-between">
+                                <span>- 第3-7年 (含裝潢):</span>
+                                <span id="loan-summary-p2-a" class="font-bold">NT$ 0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>- 第8-20年 (裝潢已結清):</span>
+                                <span id="loan-summary-p2-b" class="font-bold text-slate-400">NT$ 0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-1 pt-1 border-t border-slate-900">
+                        <div class="flex justify-between">
+                            <span class="text-purple-300 font-semibold">3. 第20年後 (第241期起) 總房貸:</span>
+                            <span id="loan-summary-p3" class="font-bold text-purple-300 text-[11px]">NT$ 0</span>
+                        </div>
+                        <div class="text-[9px] text-slate-500 pl-2 leading-tight">
+                            • (三胎保費貸20年結清，僅賸一二胎攤還)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 其他必要生活支出 -->
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-4">
+            <h3 class="text-xs font-black text-white border-l-4 border-indigo-500 pl-2 uppercase tracking-wider flex items-center justify-between">
+                <span>3. 其他必要與硬性生活支出</span>
+                <span class="material-icons text-slate-500 text-sm">directions_car</span>
+            </h3>
+            
+            <div class="space-y-3">
+                <!-- 公司買車扣款 -->
+                <div class="bg-rose-950/40 p-3 rounded-lg border border-rose-900/60 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label class="block text-xs font-semibold text-rose-300">公司買車月扣款 (NT$/月)</label>
+                        <span class="bg-rose-900 text-rose-100 text-[9px] font-bold px-1.5 py-0.5 rounded">2029/8/5 止</span>
+                    </div>
+                    <input type="number" id="input-car-pay" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white" value="12000">
+                    <p class="text-[9px] text-rose-400 leading-tight">公司購車每月直接從薪資扣款 12,000 元，扣到第 38 期（2029年8月）歸零。</p>
+                </div>
+
+                <!-- 學貸 -->
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                        <label class="block text-slate-400 mb-1">學貸月扣款 (NT$)</label>
+                        <input type="number" id="input-student-loan" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white" value="5000">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">學貸結束年份 (年底)</label>
+                        <input type="number" id="input-student-loan-end" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white" value="2027">
+                    </div>
+                </div>
+
+                <!-- 交通通勤 -->
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                        <label class="block text-slate-400 mb-1">每月通勤油錢 (NT$)</label>
+                        <input type="number" id="input-commute-fuel" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white" value="3000">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">每月通勤過路費 (NT$)</label>
+                        <input type="number" id="input-commute-toll" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white" value="1000">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                        <label class="block text-slate-400 mb-1">大樓水電管理費 (月)</label>
+                        <input type="number" id="input-utility" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white" value="10000">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">夫妻雙人保險 (各5千)</label>
+                        <input type="number" id="input-insurance" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white" value="10000">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                        <label class="block text-slate-400 mb-1">大人的基礎生活費 (月)</label>
+                        <input type="number" id="input-personal-living" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white" value="16000">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">每月信用卡刷卡開銷</label>
+                        <input type="number" id="input-credit-card" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white" value="10000">
+                    </div>
+                </div>
+
+                <!-- 稅費 -->
+                <div class="bg-amber-950/30 p-3 rounded-lg border border-amber-900/50 text-[10px] text-amber-300 space-y-1">
+                    <div class="font-bold flex items-center gap-1 text-amber-200">
+                        <span class="material-icons text-xs">receipt_long</span>
+                        年度隱形稅費平攤 (已折算 54,920 元/年)
+                    </div>
+                    <div class="opacity-90">• 1600cc牌照燃料稅、車險、綜所稅與房屋稅平攤，每月折合 4,577 元。</div>
+                </div>
+                
+                <!-- 【動態總結：基本必要支出總計】 -->
+                <div class="p-2.5 bg-slate-950 rounded border border-rose-900/50 text-[10px] text-rose-300 font-mono space-y-1">
+                    <div class="flex justify-between">
+                        <span class="font-semibold text-rose-200">目前固定支出總結 (不含房貸):</span>
+                        <span id="expenses-summary-current" class="font-bold text-rose-300">NT$ 0</span>
+                    </div>
+                    <div class="flex justify-between border-t border-slate-900 pt-1">
+                        <span class="text-slate-400">學貸/車貸皆清償後支出 (2029/8起):</span>
+                        <span id="expenses-summary-future" class="font-bold text-slate-400">NT$ 0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. 每月淨結餘分配系統 (強悍核心) -->
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-4">
+            <h3 class="text-xs font-black text-white border-l-4 border-indigo-500 pl-2 uppercase tracking-wider flex items-center justify-between">
+                <span>4. 淨結餘自訂分配系統 (先導型)</span>
+                <span class="material-icons text-slate-500 text-sm">donut_large</span>
+            </h3>
+            
+            <div class="space-y-4">
+                <!-- 顯示當前淨結餘 -->
+                <div class="bg-indigo-950/30 p-3 rounded-lg border border-indigo-900/50">
+                    <div class="text-[10px] text-slate-400">目前家庭平均每月必要支出與房貸扣除後的「淨結餘」約：</div>
+                    <div id="alloc-surplus-indicator" class="text-xl font-mono font-black text-white mt-1">NT$ --</div>
+                </div>
+
+                <!-- 分配滑動條 -->
+                <div class="space-y-3 text-xs">
+                    <div>
+                        <div class="flex justify-between mb-1 font-bold">
+                            <span class="text-indigo-400">① 撥入 0050 投資金額</span>
+                            <span id="label-alloc-0050" class="text-indigo-300">50%</span>
+                        </div>
+                        <input type="range" id="slider-alloc-0050" class="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500" min="0" max="100" value="50">
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between mb-1 font-bold">
+                            <span class="text-emerald-400">② 撥入大額還款定存 (前2年累積)</span>
+                            <span id="label-alloc-savings" class="text-emerald-300">30%</span>
+                        </div>
+                        <input type="range" id="slider-alloc-savings" class="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500" min="0" max="100" value="30">
+                    </div>
+
+                    <div class="p-2.5 bg-slate-900 rounded border border-slate-800 flex justify-between items-center">
+                        <span class="text-amber-400 font-bold">③ 靈活活存防禦金 (自動餘額)</span>
+                        <span id="label-alloc-buffer" class="font-mono font-bold text-amber-300">20%</span>
+                    </div>
+                </div>
+
+                <!-- 巨額結餘第24個月還款去向 -->
+                <div class="p-3 bg-slate-900 rounded-lg border border-slate-800 text-xs">
+                    <label class="block font-bold text-slate-300 mb-1.5">第 24 個月累積定存大額還款去向</label>
+                    <select id="select-payoff-target" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-xs text-white focus:outline-none">
+                        <option value="renovation">優先結清/減免：房屋裝潢貸款 (降低第3年本息)</option>
+                        <option value="insurance">優先結清/減免：房屋保費貸款 (降低第3年本息)</option>
+                        <option value="private">優先結清/減免：自辦房貸二胎 (降低第3年本息)</option>
+                        <option value="none">完全不提前還款，大額定存全數直接轉入 0050</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                        <label class="block text-slate-400 mb-1">薪資成長 (%)</label>
+                        <input type="number" id="input-salary-growth" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-xs text-white text-center" value="3" step="0.5">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">年度通膨 (%)</label>
+                        <input type="number" id="input-inflation" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-xs text-white text-center" value="2" step="0.5">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. 表格大小與寬度自訂 -->
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+            <h3 class="text-xs font-black text-white border-l-4 border-indigo-500 pl-2 uppercase tracking-wider flex items-center justify-between">
+                <span>5. 表格顯示與寬度自訂</span>
+                <span class="material-icons text-slate-500 text-sm">settings_overscan</span>
+            </h3>
+            
+            <div class="space-y-3 text-xs">
+                <!-- 字體微調 -->
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <span class="text-slate-400">表格數據字體大小</span>
+                        <span id="label-table-font" class="font-bold text-indigo-400 font-mono">13px</span>
+                    </div>
+                    <input type="range" id="slider-table-font" class="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500" min="11" max="16" value="13">
+                </div>
+
+                <!-- 寬度適配模式 -->
+                <div class="grid grid-cols-2 gap-2 mt-2">
+                    <button id="btn-layout-fit" class="p-2 rounded bg-indigo-600 text-white font-bold text-center border border-indigo-500 transition-colors">
+                        自動貼合寬度 (無捲軸)
+                    </button>
+                    <button id="btn-layout-scroll" class="p-2 rounded bg-slate-950 text-slate-400 font-bold text-center border border-slate-800 transition-colors">
+                        強制展開明細 (橫向捲軸)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 右側大版面：數據明細卡片 (在手機上排在左側下方，自然撐開高度) -->
+    <div class="flex-1 flex flex-col xl:overflow-y-auto custom-scrollbar bg-slate-950 p-5 space-y-5">
+        
+        <!-- 財務分析明細卡片 (超大表格，完全展開) -->
+        <div class="bg-slate-900 rounded-xl border border-slate-800 shadow-lg overflow-hidden flex flex-col flex-1 min-h-[480px]">
+            
+            <!-- 表格頭部與視角切換 -->
+            <div class="p-5 border-b border-slate-800 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-slate-900">
+                <div>
+                    <h3 class="font-black text-white text-base flex items-center gap-2">
+                        <span class="material-icons text-indigo-400">table_chart</span>
+                        家庭財務數據分析明細 (自適應高畫質版)
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-1">
+                        您可以選擇「實際應繳領取（名目值）」或「扣除2%通膨（實質購買力）」，配合年終均攤與單月領薪視角，一秒看懂財務全貌。
+                    </p>
+                </div>
+                
+                <div class="flex flex-wrap gap-2 shrink-0">
+                    <!-- 通膨幣值折算切換 -->
+                    <div class="flex bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs">
+                        <button id="btn-inflation-nominal" class="px-3 py-1.5 rounded-md font-bold bg-indigo-600 text-white shadow transition-all">實際繳納/領取 (名目值)</button>
+                        <button id="btn-inflation-real" class="px-3 py-1.5 rounded-md font-bold text-slate-400 hover:text-white transition-all ml-1">折算通膨 (實質購買力)</button>
+                    </div>
+                    
+                    <!-- 年終折算切換 -->
+                    <div class="flex bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs">
+                        <button id="btn-view-averaged" class="px-3 py-1.5 rounded-md font-bold bg-indigo-600 text-white shadow transition-all">年終均攤視角</button>
+                        <button id="btn-view-paycheck" class="px-3 py-1.5 rounded-md font-bold text-slate-400 hover:text-white transition-all ml-1">月 paycheck 實拿</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 明細分頁切換 -->
+            <div class="px-5 py-3 bg-slate-950/50 border-b border-slate-800 flex items-center justify-between flex-wrap gap-3">
+                <div class="flex gap-2 text-xs">
+                    <button id="tab-yearly" class="px-4 py-2 font-black border-b-2 border-indigo-500 text-white transition-all">
+                        一、關鍵財務里程碑 (按年)
+                    </button>
+                    <button id="tab-monthly" class="px-4 py-2 font-black border-b-2 border-transparent text-slate-400 hover:text-white transition-all">
+                        二、每期詳細月扣款與結餘 (按月)
+                    </button>
+                </div>
+                
+                <!-- 月份篩選器 (按月分頁時顯示) -->
+                <div id="monthly-filter-container" class="hidden flex items-center gap-2">
+                    <span class="text-xs text-slate-300 font-bold">查看年份：</span>
+                    <select id="select-monthly-year" class="bg-slate-900 border border-slate-700 text-white rounded p-1 text-xs font-bold focus:outline-none">
+                        <!-- 常態性年份由 JS 填充 -->
+                    </select>
+                </div>
+            </div>
+
+            <!-- 數據表格容器 (可自由貼合寬度 / 或大尺寸橫向滑動) -->
+            <div id="table-scroll-container" class="overflow-x-auto custom-scrollbar bg-slate-950 flex-1">
+                
+                <!-- 表格 A: 按年里程碑 -->
+                <table id="table-yearly-view" class="w-full text-left border-collapse select-text">
+                    <thead>
+                        <tr class="bg-slate-900/60 border-b border-slate-800 text-slate-300 text-xs font-black tracking-wider whitespace-nowrap">
+                            <th class="p-3 pl-6">年份 / 階段 (2026/7/26起扣)</th>
+                            <th class="p-3 text-indigo-300">您的收入 / 月</th>
+                            <th class="p-3 text-pink-300">太太的收入 / 月</th>
+                            <th class="p-3 text-rose-300">支出總額 / 月</th>
+                            <th class="p-3 text-emerald-400 font-bold">可分配淨結餘 / 月</th>
+                            <th class="p-3 text-indigo-400">分配① 0050投資</th>
+                            <th class="p-3 text-teal-400">分配② 大額還本存</th>
+                            <th class="p-3 text-amber-400">分配③ 靈活活存</th>
+                            <th class="p-3 text-sky-400 font-black">0050實質總資產 (現值)</th>
+                            <th class="p-3 pr-6">剩餘貸款本金 (現值)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-yearly" class="text-slate-100 divide-y divide-slate-800 font-semibold">
+                        <!-- 動態生成按年表格行 -->
+                    </tbody>
+                </table>
+
+                <!-- 表格 B: 按月詳細流水帳 -->
+                <table id="table-monthly-view" class="hidden w-full text-left border-collapse select-text">
+                    <thead>
+                        <tr class="bg-slate-900/60 border-b border-slate-800 text-slate-300 text-[11px] font-black tracking-wider whitespace-nowrap">
+                            <th class="p-3 pl-6">扣款月份</th>
+                            <th class="p-3 text-indigo-300">您的收入 (本薪+兼職)</th>
+                            <th class="p-3 text-pink-300">太太收入 (本薪+兼職)</th>
+                            <th class="p-3 text-amber-400">一胎青安房貸</th>
+                            <th class="p-3 text-amber-300">二胎自辦房貸</th>
+                            <th class="p-3 text-pink-400">三胎保費貸</th>
+                            <th class="p-3 text-orange-400">四胎裝潢款</th>
+                            <th class="p-3 text-rose-400">公司買車</th>
+                            <th class="p-3 text-purple-400">學貸扣款</th>
+                            <th class="p-3 text-teal-400">日常基本支出 (水電保險刷卡)</th>
+                            <th class="p-3 text-rose-300 font-black">当月支出總額</th>
+                            <th class="p-3 text-emerald-400 font-bold">当月淨結餘</th>
+                            <th class="p-3 text-indigo-400">撥入 0050</th>
+                            <th class="p-3 text-teal-400">撥入還本定存</th>
+                            <th class="p-3 text-amber-400">撥入活存緩衝</th>
+                            <th class="p-3 text-emerald-300 font-black">累計0050市值</th>
+                            <th class="p-3 pr-6 text-slate-400">剩餘總債務</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-monthly" class="text-slate-200 divide-y divide-slate-800 font-semibold">
+                        <!-- 動態生成按月明細行 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // 全球唯一狀態管理 (預設精準載入您最新的各項條件)
+    const state = {
+        // 您
+        mySalary: 51000,
+        myMonths: 15.68, // 白天年收達80萬
+        myParttime1: 23000,
+        myParttime2: 8000,
+        myParttimeYears: 10,
+
+        // 太太
+        wifeSalary: 62000,
+        wifeMonths: 13, // 13個月共80.6萬
+        wifeParttime1: 17000,
+        wifeParttime2: 0,
+        wifeParttimeYears: 10,
+        
+        // 四合一貸款條件 (手動輸入，即時試算)
+        loanQinganAmount: 10000000,
+        loanQinganRate: 2.275,
+        loanQinganTerm: 40,
+        loanQinganGrace: 2,
+
+        loanPrivateAmount: 2350000,
+        loanPrivateRate: 2.6,
+        loanPrivateTerm: 40,
+        loanPrivateGrace: 2,
+
+        loanInsuranceAmount: 210000,
+        loanInsuranceRate: 2.6,
+        loanInsuranceTerm: 20,
+        loanInsuranceGrace: 0,
+
+        loanRenovationAmount: 1500000,
+        loanRenovationRate: 2.7,
+        loanRenovationTerm: 7,
+        loanRenovationGrace: 0,
+        
+        // 必要支出
+        carPay: 12000, 
+        studentLoan: 5000, 
+        studentLoanEndYear: 2027,
+        
+        personalLiving: 16000, // 兩人基本生活費
+        creditCard: 10000,     // 兩人刷卡
+        commuteFuel: 3000,     // 通勤油錢
+        commuteToll: 1000,     // 通勤過路費
+        utility: 10000,        // 大樓水電管理費
+        insurance: 10000,      // 保險共1萬 (各5千)
+        
+        // 結餘分配比例 (%)
+        alloc0050: 50,
+        allocSavings: 30,
+        
+        // 宏觀與顯示調控
+        salaryGrowth: 3,
+        inflation: 2,
+        payoffTarget: 'renovation', 
+        inflationMode: 'nominal', // 'nominal' (實際金額) 或 'real' (折算通膨)
+        
+        viewMode: 'averaged',
+        currentTab: 'yearly',
+        selectedMonthlyYear: 1,
+        
+        // 表格設定
+        tableFontSize: 13,
+        tableLayoutMode: 'fit', // 'fit' 或 'scroll'
+        customBaseUrl: ''       // 自訂部署之基底網址
+    };
+
+    // 吐司提示函式 (無障礙與 iframe 相容)
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `px-4 py-3 rounded-lg shadow-lg text-xs font-bold text-white flex items-center gap-2 transform translate-y-2 opacity-0 transition-all duration-300 ${
+            type === 'success' ? 'bg-indigo-600 border border-indigo-400' : 'bg-rose-600 border border-rose-400'
+        }`;
+        toast.innerHTML = `
+            <span class="material-icons text-sm">${type === 'success' ? 'check_circle' : 'error'}</span>
+            <span>${message}</span>
+        `;
+        container.appendChild(toast);
+        
+        // 動態淡入
+        setTimeout(() => {
+            toast.classList.remove('opacity-0', 'translate-y-2');
+        }, 10);
+
+        // 動態淡出並刪除
+        setTimeout(() => {
+            toast.classList.add('opacity-0', 'translate-y-2');
+            setTimeout(() => {
+                toast.remove();
+            }, 300);
+        }, 3500);
+    }
+
+    // 將當前 state 所有狀態值同步設定到網頁 Input 控制元件上 (網址參數載入後重要動作)
+    function syncStateToInputs() {
+        const idMapping = {
+            'input-my-salary': 'mySalary',
+            'input-my-months': 'myMonths',
+            'input-my-parttime-1': 'myParttime1',
+            'input-my-parttime-2': 'myParttime2',
+            'input-my-parttime-years': 'myParttimeYears',
+            'input-wife-salary': 'wifeSalary',
+            'input-wife-months': 'wifeMonths',
+            'input-wife-parttime-1': 'wifeParttime1',
+            'input-wife-parttime-2': 'wifeParttime2',
+            'input-wife-parttime-years': 'wifeParttimeYears',
+            'loan-qingan-amount': 'loanQinganAmount',
+            'loan-qingan-rate': 'loanQinganRate',
+            'loan-qingan-term': 'loanQinganTerm',
+            'loan-qingan-grace': 'loanQinganGrace',
+            'loan-private-amount': 'loanPrivateAmount',
+            'loan-private-rate': 'loanPrivateRate',
+            'loan-private-term': 'loanPrivateTerm',
+            'loan-private-grace': 'loanPrivateGrace',
+            'loan-insurance-amount': 'loanInsuranceAmount',
+            'loan-insurance-rate': 'loanInsuranceRate',
+            'loan-insurance-term': 'loanInsuranceTerm',
+            'loan-renovation-amount': 'loanRenovationAmount',
+            'loan-renovation-rate': 'loanRenovationRate',
+            'loan-renovation-term': 'loanRenovationTerm',
+            'input-car-pay': 'carPay',
+            'input-student-loan': 'studentLoan',
+            'input-student-loan-end': 'studentLoanEndYear',
+            'input-personal-living': 'personalLiving',
+            'input-credit-card': 'creditCard',
+            'input-commute-fuel': 'commuteFuel',
+            'input-commute-toll': 'commuteToll',
+            'input-utility': 'utility',
+            'input-insurance': 'insurance',
+            'input-salary-growth': 'salaryGrowth',
+            'input-inflation': 'inflation',
+            'slider-alloc-0050': 'alloc0050',
+            'slider-alloc-savings': 'allocSavings',
+            'select-payoff-target': 'payoffTarget',
+            'input-custom-base-url': 'customBaseUrl'
+        };
+
+        for (const [domId, stateKey] of Object.entries(idMapping)) {
+            const el = document.getElementById(domId);
+            if (el) {
+                el.value = state[stateKey];
+            }
+        }
+
+        // 特別為手動更新後的分配比率標籤重新渲染文字
+        document.getElementById('label-alloc-0050').textContent = `${state.alloc0050}%`;
+        document.getElementById('label-alloc-savings').textContent = `${state.allocSavings}%`;
+        const valBuffer = 100 - state.alloc0050 - state.allocSavings;
+        document.getElementById('label-alloc-buffer').textContent = `${valBuffer}%`;
+    }
+
+    // 解析網址列上的參數並還原系統
+    function loadStateFromURL() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const configParam = urlParams.get('config');
+        if (configParam) {
+            try {
+                // 將 Base64 解開還原成 JSON 物件
+                const decodedJson = JSON.parse(decodeURIComponent(atob(configParam)));
+                // 將還原回來的數據覆蓋進全域 state
+                for (const key in decodedJson) {
+                    if (state.hasOwnProperty(key)) {
+                        state[key] = decodedJson[key];
+                    }
+                }
+                syncStateToInputs();
+                showToast("已成功載入您的專屬家庭財務配置！");
+            } catch (e) {
+                showToast("載入設定失敗：網址參數可能不完整或已被毀損。", "error");
+            }
+        }
+    }
+
+    // PMT 財務本息均攤攤還計算函數
+    function pmt(principal, annualRate, months) {
+        if (principal <= 0) return 0;
+        if (annualRate <= 0) return principal / months;
+        const r = (annualRate / 100) / 12;
+        return principal * (r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+    }
+
+    // 精確計算特定期數後的剩餘本金
+    function calculateRemainingPrincipal(principal, rate, totalMonths, paidMonths, monthlyPMT) {
+        if (principal <= 0) return 0;
+        let p = principal;
+        const r = (rate / 100) / 12;
+        for (let i = 0; i < paidMonths; i++) {
+            const interest = p * r;
+            const principalPaid = monthlyPMT - interest;
+            p -= principalPaid;
+            if (p <= 0) return 0;
+        }
+        return Math.max(0, p);
+    }
+
+    // 全域分配滑塊防呆與連動函數
+    function balanceSliders(activeSource) {
+        const slider0050 = document.getElementById('slider-alloc-0050');
+        const sliderSavings = document.getElementById('slider-alloc-savings');
+        if (!slider0050 || !sliderSavings) return;
+
+        let val0050 = parseInt(slider0050.value);
+        let valSavings = parseInt(sliderSavings.value);
+
+        if (val0050 + valSavings > 100) {
+            if (activeSource === '0050') {
+                sliderSavings.value = 100 - val0050;
+            } else {
+                slider0050.value = 100 - valSavings;
+            }
+        }
+
+        // 更新 state 與顯示文字
+        state.alloc0050 = parseInt(slider0050.value);
+        state.allocSavings = parseInt(sliderSavings.value);
+
+        const valBuffer = 100 - state.alloc0050 - state.allocSavings;
+
+        document.getElementById('label-alloc-0050').textContent = `${state.alloc0050}%`;
+        document.getElementById('label-alloc-savings').textContent = `${state.allocSavings}%`;
+        document.getElementById('label-alloc-buffer').textContent = `${valBuffer}%`;
+
+        updateUI();
+    }
+
+    // 核心 480 期月度級流水帳模擬引擎
+    function runSimulation() {
+        const monthlyDetails = [];
+        const yearlySchedule = [];
+        
+        let accumulated0050 = 0;
+        let accumulatedSavingsForPayoff = 0; // 前2年專用的還本金儲存槽
+        
+        // 初始化原貸款條件月繳 (無寬限期者自第 1 月起攤還)
+        const originalInsurancePMT = pmt(state.loanInsuranceAmount, state.loanInsuranceRate, state.loanInsuranceTerm * 12);
+        const originalRenovationPMT = pmt(state.loanRenovationAmount, state.loanRenovationRate, state.loanRenovationTerm * 12);
+        
+        // 模擬 Month 24 (第 2 年年底) 之裝潢與保費剩餘本金 (不含提前還款)
+        const renovationPrincipalAtM24 = calculateRemainingPrincipal(
+            state.loanRenovationAmount, 
+            state.loanRenovationRate, 
+            state.loanRenovationTerm * 12, 
+            24,
+            originalRenovationPMT
+        );
+
+        const insurancePrincipalAtM24 = calculateRemainingPrincipal(
+            state.loanInsuranceAmount, 
+            state.loanInsuranceRate, 
+            state.loanInsuranceTerm * 12, 
+            24,
+            originalInsurancePMT
+        );
+
+        // 第 25 個月後的貸款實體變更暫存
+        let remainingRenovationPrincipal = renovationPrincipalAtM24;
+        let remainingInsurancePrincipal = insurancePrincipalAtM24;
+        let remainingPrivatePrincipal = state.loanPrivateAmount;
+
+        let newRenovationPMT = originalRenovationPMT;
+        let newInsurancePMT = originalInsurancePMT;
+        let newPrivatePMT = pmt(state.loanPrivateAmount, state.loanPrivateRate, (state.loanPrivateTerm - state.loanPrivateGrace) * 12);
+
+        let payoffRefundTo0050 = 0; // 還款後剩餘溢價款
+
+        // 追蹤實際本金餘額
+        let currentQinganPrincipal = state.loanQinganAmount;
+        let currentPrivatePrincipal = state.loanPrivateAmount;
+
+        const realReturnRate = 0.06; // 0050估算實質年化複利報酬率 (名目8% - 2%通膨)
+
+        // 480 期逐月動態推演
+        for (let m = 1; m <= 480; m++) {
+            const dateOffset = m - 1;
+            const monthVal = (6 + dateOffset) % 12 + 1; // 2026/7 為 Month 1
+            const yearVal = 2026 + Math.floor((6 + dateOffset) / 12);
+            const relativeYear = Math.ceil(m / 12);
+
+            const inflationMultiplier = Math.pow(1 + state.inflation / 100, relativeYear - 1);
+            const salaryMultiplier = Math.pow(1 + state.salaryGrowth / 100, relativeYear - 1);
+
+            // 判斷當前年份是否仍在兼職年限內
+            const husParttimeActive = (relativeYear <= state.myParttimeYears);
+            const wifeParttimeActive = (relativeYear <= state.wifeParttimeYears);
+
+            const currentHusParttime = husParttimeActive ? (state.myParttime1 + state.myParttime2) : 0;
+            const currentWifeParttime = wifeParttimeActive ? (state.wifeParttime1 + state.wifeParttime2) : 0;
+
+            // 1. 收入計算 (名目值，先不折算通膨)
+            let myMonthlyBase = 0;
+            let wifeMonthlyBase = 0;
+            let currentMonthIncome = 0;
+
+            if (state.viewMode === 'averaged') {
+                myMonthlyBase = ((state.mySalary * state.myMonths * salaryMultiplier) / 12) + currentHusParttime;
+                wifeMonthlyBase = ((state.wifeSalary * state.wifeMonths * salaryMultiplier) / 12) + currentWifeParttime;
+                currentMonthIncome = myMonthlyBase + wifeMonthlyBase;
+            } else {
+                // paycheck 實拿視角 (年終在 12 月一次灌入)
+                myMonthlyBase = (state.mySalary * salaryMultiplier) + currentHusParttime;
+                wifeMonthlyBase = (state.wifeSalary * salaryMultiplier) + currentWifeParttime;
+                currentMonthIncome = myMonthlyBase + wifeMonthlyBase;
+
+                if (monthVal === 12) {
+                    const myBonus = state.mySalary * (state.myMonths - 12) * salaryMultiplier;
+                    const wifeBonus = state.wifeSalary * (state.wifeMonths - 12) * salaryMultiplier;
+                    currentMonthIncome += Math.max(0, myBonus) + Math.max(0, wifeBonus);
+                }
+            }
+
+            // 2. 扣款：一胎優惠房貸 (新青安 3.0 補貼階梯)
+            let qinganPay = 0;
+            let currentQinganRate = state.loanQinganRate / 100;
+            if (relativeYear <= 3) {
+                currentQinganRate = 1.775 / 100;
+            } else if (relativeYear === 4) {
+                currentQinganRate = 1.90 / 100;
+            } else if (relativeYear === 5) {
+                currentQinganRate = 2.025 / 100;
+            } else if (relativeYear === 6) {
+                currentQinganRate = 2.15 / 100;
+            } else {
+                currentQinganRate = state.loanQinganRate / 100;
+            }
+
+            if (m <= 24) {
+                qinganPay = currentQinganPrincipal * currentQinganRate / 12;
+            } else {
+                const remainingQinganMonths = (state.loanQinganTerm * 12) - (state.loanQinganGrace * 12) - (m - 25);
+                qinganPay = pmt(currentQinganPrincipal, currentQinganRate * 100, remainingQinganMonths);
+            }
+
+            // 3. 扣款：二胎自辦房貸 (標準 PMT / 利息)
+            let privatePay = 0;
+            if (m <= 24) {
+                privatePay = state.loanPrivateAmount * (state.loanPrivateRate / 100) / 12;
+            } else {
+                const remainingPrivateMonths = (state.loanPrivateTerm * 12) - (state.loanPrivateGrace * 12) - (m - 25);
+                privatePay = pmt(currentPrivatePrincipal, state.loanPrivateRate, remainingPrivateMonths);
+            }
+
+            // 4. 扣款：三胎保費貸 (首月起即攤還)
+            let insurancePay = 0;
+            if (m <= 24) {
+                insurancePay = originalInsurancePMT;
+            } else if (m <= (state.loanInsuranceTerm * 12)) {
+                insurancePay = newInsurancePMT;
+            } else {
+                insurancePay = 0;
+            }
+
+            // 5. 扣款：四胎裝潢款 (首月起即攤還)
+            let renovationPay = 0;
+            if (m <= 24) {
+                renovationPay = originalRenovationPMT;
+            } else if (m <= (state.loanRenovationTerm * 12)) {
+                renovationPay = newRenovationPMT;
+            } else {
+                renovationPay = 0;
+            }
+
+            // 6. 扣款：公司買車 (扣到 2029/8，即 Month 38)
+            let carPay = (m <= 38) ? state.carPay : 0;
+
+            // 7. 扣款：學貸 (2027年底完結，即 Month 18)
+            let studentLoanPay = (m <= 18) ? state.studentLoan : 0;
+
+            // 8. 其他固定生活與保險稅金 (隨通膨影響)
+            const currentUtility = state.utility * inflationMultiplier;
+            const currentInsurance = state.insurance; 
+            const currentLiving = (state.personalLiving + state.creditCard) * inflationMultiplier;
+            const currentCommute = (state.commuteFuel + state.commuteToll) * inflationMultiplier;
+            const currentMonthlyTax = (54920 * inflationMultiplier) / 12;
+
+            const totalRegularNecessaryCosts = currentUtility + currentInsurance + currentLiving + currentCommute + currentMonthlyTax;
+
+            // 房貸本金實際餘額扣減
+            if (m > 24) {
+                const qinganInterest = currentQinganPrincipal * (currentQinganRate / 12);
+                const qinganPrincipalPaid = Math.max(0, qinganPay - qinganInterest);
+                currentQinganPrincipal = Math.max(0, currentQinganPrincipal - qinganPrincipalPaid);
+
+                const privateInterest = currentPrivatePrincipal * ((state.loanPrivateRate / 100) / 12);
+                const privatePrincipalPaid = Math.max(0, privatePay - privateInterest);
+                currentPrivatePrincipal = Math.max(0, currentPrivatePrincipal - privatePrincipalPaid);
+            }
+
+            // 加總所有必要支出與月結餘 (名目金額)
+            const totalDeductions = qinganPay + privatePay + insurancePay + renovationPay + carPay + studentLoanPay + totalRegularNecessaryCosts;
+            const netMonthlySurplus = Math.max(0, currentMonthIncome - totalDeductions);
+
+            // 根據自訂分配比例進行動態分配
+            let allocatedTo0050 = 0;
+            let allocatedToLumpSumSavings = 0;
+            let allocatedToBufferCash = 0;
+
+            if (m <= 24) {
+                allocatedTo0050 = netMonthlySurplus * (state.alloc0050 / 100);
+                allocatedToLumpSumSavings = netMonthlySurplus * (state.allocSavings / 100);
+                allocatedToBufferCash = netMonthlySurplus - allocatedTo0050 - allocatedToLumpSumSavings;
+
+                accumulatedSavingsForPayoff += allocatedToLumpSumSavings;
+            } else {
+                // 第3年起，原「還本定存」強迫定存比例自動 100% 流入 0050
+                const combined0050Percent = state.alloc0050 + state.allocSavings;
+                allocatedTo0050 = netMonthlySurplus * (combined0050Percent / 100);
+                allocatedToLumpSumSavings = 0;
+                allocatedToBufferCash = netMonthlySurplus - allocatedTo0050;
+            }
+
+            // 複利滾入 0050
+            accumulated0050 = (accumulated0050 + allocatedTo0050) * (1 + realReturnRate / 12);
+
+            // 在第 24 個月月底，處理累積定存轉向的大額還款策略
+            if (m === 24) {
+                const totalSavingsFund = accumulatedSavingsForPayoff;
+                
+                if (state.payoffTarget === 'renovation') {
+                    if (totalSavingsFund >= renovationPrincipalAtM24) {
+                        remainingRenovationPrincipal = 0;
+                        newRenovationPMT = 0;
+                        payoffRefundTo0050 = totalSavingsFund - renovationPrincipalAtM24;
+                    } else {
+                        remainingRenovationPrincipal = renovationPrincipalAtM24 - totalSavingsFund;
+                        newRenovationPMT = pmt(remainingRenovationPrincipal, state.loanRenovationRate, (state.loanRenovationTerm * 12) - 24);
+                        payoffRefundTo0050 = 0;
+                    }
+                } else if (state.payoffTarget === 'insurance') {
+                    if (totalSavingsFund >= insurancePrincipalAtM24) {
+                        remainingInsurancePrincipal = 0;
+                        newInsurancePMT = 0;
+                        payoffRefundTo0050 = totalSavingsFund - insurancePrincipalAtM24;
+                    } else {
+                        remainingInsurancePrincipal = insurancePrincipalAtM24 - totalSavingsFund;
+                        newInsurancePMT = pmt(remainingInsurancePrincipal, state.loanInsuranceRate, (state.loanInsuranceTerm * 12) - 24);
+                        payoffRefundTo0050 = 0;
+                    }
+                } else if (state.payoffTarget === 'private') {
+                    remainingPrivatePrincipal = Math.max(0, state.loanPrivateAmount - totalSavingsFund);
+                    newPrivatePMT = pmt(remainingPrivatePrincipal, state.loanPrivateRate, (state.loanPrivateTerm - state.loanPrivateGrace) * 12);
+                    payoffRefundTo0050 = Math.max(0, totalSavingsFund - state.loanPrivateAmount);
+                } else {
+                    payoffRefundTo0050 = totalSavingsFund;
+                }
+
+                // 剩餘款無縫砸回 0050 滾利
+                accumulated0050 += payoffRefundTo0050;
+            }
+
+            let currentVisualAsset = accumulated0050;
+            if (m < 24) {
+                currentVisualAsset += accumulatedSavingsForPayoff;
+            }
+
+            monthlyDetails.push({
+                month: m,
+                calendarYear: yearVal,
+                calendarMonth: monthVal,
+                dateStr: `${yearVal}/${monthVal < 10 ? '0' + monthVal : monthVal}`,
+                relativeYear: relativeYear,
+                income: currentMonthIncome,
+                myIncome: myMonthlyBase,
+                wifeIncome: wifeMonthlyBase,
+                qingan: qinganPay,
+                private: privatePay,
+                insurance: insurancePay,
+                renovation: renovationPay,
+                car: carPay,
+                student: studentLoanPay,
+                regular: totalRegularNecessaryCosts,
+                deductionsTotal: totalDeductions,
+                netSurplus: netMonthlySurplus,
+                invested0050: allocatedTo0050,
+                investedSavings: allocatedToLumpSumSavings,
+                buffer: allocatedToBufferCash,
+                assets: currentVisualAsset,
+                debt: currentQinganPrincipal + currentPrivatePrincipal + (m <= (state.loanInsuranceTerm*12) ? remainingInsurancePrincipal : 0) + (m <= (state.loanRenovationTerm*12) ? remainingRenovationPrincipal : 0)
+            });
+        }
+
+        // 精確篩選按年折現里程碑
+        const keyYears = [1, 2, 3, 4, 5, 8, 15, 25, 34, 40];
+        keyYears.forEach(y => {
+            const yearIndex = (y * 12) - 1;
+            const lastMonthOfY = monthlyDetails[yearIndex];
+            if (lastMonthOfY) {
+                yearlySchedule.push({
+                    year: y,
+                    calendarYear: lastMonthOfY.calendarYear,
+                    myIncome: lastMonthOfY.myIncome,
+                    wifeIncome: lastMonthOfY.wifeIncome,
+                    deductions: lastMonthOfY.deductionsTotal,
+                    surplus: lastMonthOfY.netSurplus,
+                    alloc0050: lastMonthOfY.invested0050,
+                    allocSavings: lastMonthOfY.investedSavings,
+                    allocBuffer: lastMonthOfY.buffer,
+                    assets: lastMonthOfY.assets,
+                    remainingDebt: lastMonthOfY.debt
+                });
+            }
+        });
+
+        return {
+            monthlyDetails,
+            yearlySchedule,
+            renovationPrincipalAtM24,
+            accumulatedSavingsAtM24: accumulatedSavingsForPayoff
+        };
+    }
+
+    // UI 更新連動核心
+    function updateUI() {
+        const simResult = runSimulation();
+        const yData = simResult.yearlySchedule;
+        const mData = simResult.monthlyDetails;
+
+        // -------------------------------------------------------------
+        // 左側動態總結 1: 夫妻獨立平均與年薪
+        // -------------------------------------------------------------
+        const husAvg = (state.mySalary * state.myMonths / 12) + (state.myParttime1 + state.myParttime2);
+        const husNoPt = (state.mySalary * state.myMonths / 12);
+        const husAnnual = (state.mySalary * state.myMonths) + (state.myParttime1 + state.myParttime2) * 12;
+        document.getElementById('husband-summary-avg').textContent = `NT$ ${Math.round(husAvg).toLocaleString()}`;
+        document.getElementById('husband-summary-no-pt').textContent = `NT$ ${Math.round(husNoPt).toLocaleString()}`;
+        document.getElementById('husband-summary-annual').textContent = `NT$ ${Math.round(husAnnual).toLocaleString()}`;
+
+        const wifeAvg = (state.wifeSalary * state.wifeMonths / 12) + (state.wifeParttime1 + state.wifeParttime2);
+        const wifeNoPt = (state.wifeSalary * state.wifeMonths / 12);
+        const wifeAnnual = (state.wifeSalary * state.wifeMonths) + (state.wifeParttime1 + state.wifeParttime2) * 12;
+        document.getElementById('wife-summary-avg').textContent = `NT$ ${Math.round(wifeAvg).toLocaleString()}`;
+        document.getElementById('wife-summary-no-pt').textContent = `NT$ ${Math.round(wifeNoPt).toLocaleString()}`;
+        document.getElementById('wife-summary-annual').textContent = `NT$ ${Math.round(wifeAnnual).toLocaleString()}`;
+
+        // -------------------------------------------------------------
+        // 左側動態總結 2: 房貸分期總金額
+        // -------------------------------------------------------------
+        const p1Pay = mData[0].qingan + mData[0].private + mData[0].insurance + mData[0].renovation;
+        document.getElementById('loan-summary-p1').textContent = `NT$ ${Math.round(p1Pay).toLocaleString()}`;
+
+        const p2aPay = mData[24].qingan + mData[24].private + mData[24].insurance + mData[24].renovation;
+        document.getElementById('loan-summary-p2-a').textContent = `NT$ ${Math.round(p2aPay).toLocaleString()}`;
+        
+        const p2bPay = mData[84].qingan + mData[84].private + mData[84].insurance + mData[84].renovation;
+        document.getElementById('loan-summary-p2-b').textContent = `NT$ ${Math.round(p2bPay).toLocaleString()}`;
+        
+        document.getElementById('loan-summary-p2').textContent = `NT$ ${Math.round(p2aPay).toLocaleString()}`;
+
+        const p3Pay = mData[240].qingan + mData[240].private + mData[240].insurance + mData[240].renovation;
+        document.getElementById('loan-summary-p3').textContent = `NT$ ${Math.round(p3Pay).toLocaleString()}`;
+
+        // -------------------------------------------------------------
+        // 左側動態總結 3: 其他必要生活支出總結 (不含房貸)
+        // -------------------------------------------------------------
+        const flatTax = 54920 / 12;
+        const currentExp = state.carPay + state.studentLoan + state.commuteFuel + state.commuteToll + state.utility + state.insurance + state.personalLiving + state.creditCard + flatTax;
+        const futureExp = state.commuteFuel + state.commuteToll + state.utility + state.insurance + state.personalLiving + state.creditCard + flatTax;
+        document.getElementById('expenses-summary-current').textContent = `NT$ ${Math.round(currentExp).toLocaleString()}`;
+        document.getElementById('expenses-summary-future').textContent = `NT$ ${Math.round(futureExp).toLocaleString()}`;
+
+        // -------------------------------------------------------------
+        // 頂部大字 HUD 指標
+        // -------------------------------------------------------------
+        const y1 = yData[0];
+        const retirement = yData[8]; // 34年 (2060年 / 65歲實質資產)
+
+        document.getElementById('hud-grace-pay').textContent = `NT$ ${Math.round(y1.deductions).toLocaleString()}`;
+        document.getElementById('hud-full-pay').textContent = `NT$ ${Math.round(mData[24].qingan + mData[24].private).toLocaleString()}`;
+        
+        const inflFactorRetire = Math.pow(1 + state.inflation / 100, 33);
+        document.getElementById('hud-retirement').textContent = `NT$ ${Math.round(retirement.assets / inflFactorRetire).toLocaleString()}`;
+
+        const firstM = mData[0];
+        document.getElementById('alloc-surplus-indicator').textContent = `NT$ ${Math.round(firstM.netSurplus).toLocaleString()}`;
+
+        // 5. 填滿月度分頁選單
+        const selectMYear = document.getElementById('select-monthly-year');
+        const currSel = selectMYear.value;
+        selectMYear.innerHTML = '';
+        for (let i = 1; i <= 40; i++) {
+            const opt = document.createElement('option');
+            opt.value = i;
+            opt.textContent = `第 ${i} 年 (${2026+i-1}年)`;
+            selectMYear.appendChild(opt);
+        }
+        if (currSel) selectMYear.value = currSel;
+
+        // 6. 表格字體與自適應寬度控制
+        const tableContainer = document.getElementById('table-scroll-container');
+        if (state.tableLayoutMode === 'fit') {
+            tableContainer.className = "overflow-x-auto custom-scrollbar bg-slate-950 flex-1";
+            document.getElementById('table-yearly-view').style.width = "100%";
+            document.getElementById('table-monthly-view').style.width = "100%";
+            document.getElementById('table-yearly-view').style.minWidth = "auto";
+            document.getElementById('table-monthly-view').style.minWidth = "auto";
+        } else {
+            tableContainer.className = "overflow-x-auto custom-scrollbar bg-slate-950 flex-1";
+            document.getElementById('table-yearly-view').style.width = "auto";
+            document.getElementById('table-monthly-view').style.width = "auto";
+            document.getElementById('table-yearly-view').style.minWidth = "1400px";
+            document.getElementById('table-monthly-view').style.minWidth = "2100px"; 
+        }
+
+        // 7. 渲染表格
+        renderYearlyTable(yData);
+        renderMonthlyTable(mData);
+    }
+
+    // 渲染按年表格
+    function renderYearlyTable(data) {
+        const tbody = document.getElementById('tbody-yearly');
+        tbody.innerHTML = '';
+
+        data.forEach(d => {
+            const inflFactor = (state.inflationMode === 'real') ? Math.pow(1 + state.inflation / 100, d.year - 1) : 1;
+
+            const dispMyIncome = Math.round(d.myIncome / inflFactor);
+            const dispWifeIncome = Math.round(d.wifeIncome / inflFactor);
+            const dispDeductions = Math.round(d.deductions / inflFactor);
+            const dispSurplus = Math.round(d.surplus / inflFactor);
+            const dispAlloc0050 = Math.round(d.alloc0050 / inflFactor);
+            const dispAllocSavings = Math.round(d.allocSavings / inflFactor);
+            const dispAllocBuffer = Math.round(d.allocBuffer / inflFactor);
+            
+            const dispAssets = Math.round(d.assets / inflFactor);
+            const dispDebt = Math.round(d.remainingDebt / inflFactor);
+
+            let badge = `<span class="bg-slate-800 text-slate-300 text-[10px] px-2 py-1 rounded border border-slate-700 font-bold">資產平穩成長</span>`;
+            if (d.year <= 2) {
+                badge = `<span class="bg-emerald-900/60 text-emerald-200 text-[10px] px-2 py-1 rounded border border-emerald-700 font-bold">前2年・大額還本儲蓄期</span>`;
+            } else if (d.year === 3) {
+                badge = `<span class="bg-indigo-900/60 text-indigo-200 text-[10px] px-2 py-1 rounded border border-indigo-700 font-bold">第3年・一胎本息攤還 + 學貸完結</span>`;
+            } else if (d.year === 4) {
+                badge = `<span class="bg-pink-900/60 text-pink-200 text-[10px] px-2 py-1 rounded border border-pink-700 font-bold">第4年・車貸扣完・可用現金大增</span>`;
+            } else if (d.year === 34) {
+                badge = `<span class="bg-purple-900/60 text-purple-200 text-[10px] px-2 py-1 rounded border border-purple-700 font-bold">65歲・黃金退休理財目標點</span>`;
+            }
+
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-800/40 transition-colors border-b border-slate-800/60';
+            tr.style.fontSize = `${state.tableFontSize}px`;
+            
+            tr.innerHTML = `
+                <td class="p-3 pl-6 whitespace-nowrap">
+                    <div class="font-bold text-white">${d.calendarYear} 年 <span class="text-[10px] text-slate-400 font-normal">(第 ${d.year} 年)</span></div>
+                    <div class="mt-1">${badge}</div>
+                </td>
+                <td class="p-3 font-mono text-indigo-300">NT$ ${dispMyIncome.toLocaleString()}</td>
+                <td class="p-3 font-mono text-pink-300">NT$ ${dispWifeIncome.toLocaleString()}</td>
+                <td class="p-3 font-mono text-rose-300 font-bold">NT$ ${dispDeductions.toLocaleString()}</td>
+                <td class="p-3 font-mono text-emerald-400 font-bold">NT$ ${dispSurplus.toLocaleString()}</td>
+                <td class="p-3 font-mono text-indigo-300">NT$ ${dispAlloc0050.toLocaleString()}</td>
+                <td class="p-3 font-mono text-teal-300">${dispAllocSavings > 0 ? 'NT$ ' + dispAllocSavings.toLocaleString() : '<span class="text-slate-600">-</span>'}</td>
+                <td class="p-3 font-mono text-amber-300">NT$ ${dispAllocBuffer.toLocaleString()}</td>
+                <td class="p-3 font-mono text-sky-400 font-black">NT$ ${dispAssets.toLocaleString()}</td>
+                <td class="p-3 pr-6 font-mono text-slate-400">NT$ ${dispDebt.toLocaleString()}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // 渲染按月流水帳表格
+    function renderMonthlyTable(details) {
+        const tbody = document.getElementById('tbody-monthly');
+        tbody.innerHTML = '';
+
+        const targetYear = parseInt(state.selectedMonthlyYear);
+        const filteredMonths = details.filter(m => m.relativeYear === targetYear);
+
+        filteredMonths.forEach(m => {
+            const inflFactor = (state.inflationMode === 'real') ? Math.pow(1 + state.inflation / 100, m.relativeYear - 1) : 1;
+            
+            const dispMyIncome = Math.round(m.myIncome / inflFactor);
+            const dispWifeIncome = Math.round(m.wifeIncome / inflFactor);
+            const dispQingan = Math.round(m.qingan / inflFactor);
+            const dispPrivate = Math.round(m.private / inflFactor);
+            const dispInsurance = Math.round(m.insurance / inflFactor);
+            const dispRenovation = Math.round(m.renovation / inflFactor);
+            const dispCar = Math.round(m.car / inflFactor);
+            const dispStudent = Math.round(m.student / inflFactor);
+            const dispRegular = Math.round(m.regular / inflFactor);
+            const dispDeductionsTotal = Math.round(m.deductionsTotal / inflFactor);
+            const dispNet = Math.round(m.netSurplus / inflFactor);
+            const dispAlloc0050 = Math.round(m.invested0050 / inflFactor);
+            const dispAllocSavings = Math.round(m.investedSavings / inflFactor);
+            const dispAllocBuffer = Math.round(m.buffer / inflFactor);
+            const dispAssets = Math.round(m.assets / inflFactor);
+            const dispDebt = Math.round(m.debt / inflFactor);
+
+            let eventMarker = '';
+            if (m.month === 18) {
+                eventMarker = `<span class="bg-amber-900/80 text-amber-100 text-[9px] font-bold px-1 py-0.5 rounded ml-1">學貸完結！</span>`;
+            } else if (m.month === 24) {
+                eventMarker = `<span class="bg-teal-900/80 text-teal-100 text-[9px] font-bold px-1 py-0.5 rounded ml-1">大額定存還款點！</span>`;
+            } else if (m.month === 38) {
+                eventMarker = `<span class="bg-rose-900/80 text-rose-100 text-[9px] font-bold px-1 py-0.5 rounded ml-1">車貸扣完！</span>`;
+            }
+
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-800/40 transition-colors border-b border-slate-800/50';
+            tr.style.fontSize = `${state.tableFontSize}px`;
+
+            tr.innerHTML = `
+                <td class="p-3 pl-6 whitespace-nowrap">
+                    <div class="font-bold text-white flex items-center">${m.dateStr} ${eventMarker}</div>
+                    <div class="text-[9px] text-slate-500">第 ${m.month} 期</div>
+                </td>
+                <td class="p-3 font-mono text-indigo-300">NT$ ${dispMyIncome.toLocaleString()}</td>
+                <td class="p-3 font-mono text-pink-300">NT$ ${dispWifeIncome.toLocaleString()}</td>
+                <td class="p-3 font-mono text-amber-400">NT$ ${dispQingan.toLocaleString()}</td>
+                <td class="p-3 font-mono text-amber-300">NT$ ${dispPrivate.toLocaleString()}</td>
+                <td class="p-3 font-mono text-pink-400">NT$ ${dispInsurance.toLocaleString()}</td>
+                <td class="p-3 font-mono text-orange-400">NT$ ${dispRenovation.toLocaleString()}</td>
+                <td class="p-3 font-mono text-rose-400">${dispCar > 0 ? 'NT$ ' + dispCar.toLocaleString() : '<span class="text-slate-600">-</span>'}</td>
+                <td class="p-3 font-mono text-purple-400">${dispStudent > 0 ? 'NT$ ' + dispStudent.toLocaleString() : '<span class="text-slate-600">-</span>'}</td>
+                <td class="p-3 font-mono text-slate-400">NT$ ${dispRegular.toLocaleString()}</td>
+                <td class="p-3 font-mono text-rose-300 font-black">NT$ ${dispDeductionsTotal.toLocaleString()}</td>
+                <td class="p-3 font-mono text-emerald-400 font-bold">NT$ ${dispNet.toLocaleString()}</td>
+                <td class="p-3 font-mono text-indigo-300">NT$ ${dispAlloc0050.toLocaleString()}</td>
+                <td class="p-3 font-mono text-teal-300">${dispAllocSavings > 0 ? 'NT$ ' + dispAllocSavings.toLocaleString() : '<span class="text-slate-600">-</span>'}</td>
+                <td class="p-3 font-mono text-amber-300">NT$ ${dispAllocBuffer.toLocaleString()}</td>
+                <td class="p-3 font-mono text-emerald-300 font-bold">NT$ ${dispAssets.toLocaleString()}</td>
+                <td class="p-3 pr-6 font-mono text-slate-400">NT$ ${dispDebt.toLocaleString()}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // 專用複製文字至剪貼簿機制
+    function copyToClipboard(text) {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.top = "0";
+        textArea.style.left = "0";
+        textArea.style.position = "fixed";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        let success = false;
+        try {
+            success = document.execCommand('copy');
+        } catch (err) {
+            success = false;
+        }
+        document.body.removeChild(textArea);
+        return success;
+    }
+
+    // 處理產生網址分享邏輯
+    function handleGenerateShareLink() {
+        try {
+            const configStr = btoa(encodeURIComponent(JSON.stringify(state)));
+            const customInput = document.getElementById('input-custom-base-url').value.trim();
+            let baseUrl = window.location.href.split('?')[0];
+            
+            if (customInput) {
+                baseUrl = customInput;
+                if (baseUrl.includes('?')) {
+                    baseUrl = baseUrl.split('?')[0];
+                }
+            }
+            
+            const finalShareUrl = `${baseUrl}?config=${configStr}`;
+            const urlInput = document.getElementById('input-share-url');
+            urlInput.value = finalShareUrl;
+
+            const copySuccess = copyToClipboard(finalShareUrl);
+            if (copySuccess) {
+                showToast("配置網址已產生並複製！" + (customInput ? " (已套用您設定的部署網址)" : ""));
+            } else {
+                showToast("網址已成功產生！請手動選取複製。", "error");
+            }
+        } catch (e) {
+            showToast("產生分享網址時發生未知錯誤。", "error");
+        }
+    }
+
+    // 初始化事件監聽
+    function setupEventListeners() {
+        const slider0050 = document.getElementById('slider-alloc-0050');
+        const sliderSavings = document.getElementById('slider-alloc-savings');
+
+        if (slider0050 && sliderSavings) {
+            slider0050.addEventListener('input', () => balanceSliders('0050'));
+            sliderSavings.addEventListener('input', () => balanceSliders('savings'));
+        }
+
+        const inputs = [
+            'input-my-salary', 'input-my-months', 'input-my-parttime-1', 'input-my-parttime-2', 'input-my-parttime-years',
+            'input-wife-salary', 'input-wife-months', 'input-wife-parttime-1', 'input-wife-parttime-2', 'input-wife-parttime-years',
+            'input-car-pay', 'input-student-loan', 'input-student-loan-end', 'input-personal-living',
+            'input-credit-card', 'input-commute-fuel', 'input-commute-toll', 'input-utility',
+            'input-insurance', 'input-salary-growth', 'input-inflation',
+            'loan-qingan-amount', 'loan-qingan-rate', 'loan-qingan-term', 'loan-qingan-grace',
+            'loan-private-amount', 'loan-private-rate', 'loan-private-term', 'loan-private-grace',
+            'loan-insurance-amount', 'loan-insurance-rate', 'loan-insurance-term', 'loan-insurance-grace',
+            'loan-renovation-amount', 'loan-renovation-rate', 'loan-renovation-term', 'loan-renovation-grace',
+            'input-custom-base-url'
+        ];
+
+        inputs.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', (e) => {
+                    const isText = (id === 'input-custom-base-url');
+                    const val = isText ? e.target.value : (parseFloat(e.target.value) || 0);
+                    switch (id) {
+                        case 'input-my-salary': state.mySalary = val; break;
+                        case 'input-my-months': state.myMonths = val; break;
+                        case 'input-my-parttime-1': state.myParttime1 = val; break;
+                        case 'input-my-parttime-2': state.myParttime2 = val; break;
+                        case 'input-my-parttime-years': state.myParttimeYears = val; break;
+
+                        case 'input-wife-salary': state.wifeSalary = val; break;
+                        case 'input-wife-months': state.wifeMonths = val; break;
+                        case 'input-wife-parttime-1': state.wifeParttime1 = val; break;
+                        case 'input-wife-parttime-2': state.wifeParttime2 = val; break;
+                        case 'input-wife-parttime-years': state.wifeParttimeYears = val; break;
+
+                        case 'input-car-pay': state.carPay = val; break;
+                        case 'input-student-loan': state.studentLoan = val; break;
+                        case 'input-student-loan-end': state.studentLoanEndYear = val; break;
+                        case 'input-personal-living': state.personalLiving = val; break;
+                        case 'input-credit-card': state.creditCard = val; break;
+                        case 'input-commute-fuel': state.commuteFuel = val; break;
+                        case 'input-commute-toll': state.commuteToll = val; break;
+                        case 'input-utility': state.utility = val; break;
+                        case 'input-insurance': state.insurance = val; break;
+                        case 'input-salary-growth': state.salaryGrowth = val; break;
+                        case 'input-inflation': state.inflation = val; break;
+                        
+                        case 'loan-qingan-amount': state.loanQinganAmount = val; break;
+                        case 'loan-qingan-rate': state.loanQinganRate = val; break;
+                        case 'loan-qingan-term': state.loanQinganTerm = val; break;
+                        case 'loan-qingan-grace': state.loanQinganGrace = val; break;
+                        
+                        case 'loan-private-amount': state.loanPrivateAmount = val; break;
+                        case 'loan-private-rate': state.loanPrivateRate = val; break;
+                        case 'loan-private-term': state.loanPrivateTerm = val; break;
+                        case 'loan-private-grace': state.loanPrivateGrace = val; break;
+
+                        case 'loan-insurance-amount': state.loanInsuranceAmount = val; break;
+                        case 'loan-insurance-rate': state.loanInsuranceRate = val; break;
+                        case 'loan-insurance-term': state.loanInsuranceTerm = val; break;
+                        case 'loan-insurance-grace': state.loanInsuranceGrace = val; break;
+
+                        case 'loan-renovation-amount': state.loanRenovationAmount = val; break;
+                        case 'loan-renovation-rate': state.loanRenovationRate = val; break;
+                        case 'loan-renovation-term': state.loanRenovationTerm = val; break;
+                        case 'loan-renovation-grace': state.loanRenovationGrace = val; break;
+
+                        case 'input-custom-base-url': state.customBaseUrl = val; break;
+                    }
+                    updateUI();
+                });
+            }
+        });
+
+        document.getElementById('select-payoff-target').addEventListener('change', (e) => {
+            state.payoffTarget = e.target.value;
+            updateUI();
+        });
+
+        document.getElementById('select-monthly-year').addEventListener('change', (e) => {
+            state.selectedMonthlyYear = parseInt(e.target.value);
+            const sim = runSimulation();
+            renderMonthlyTable(sim.monthlyDetails);
+        });
+
+        const btnNominal = document.getElementById('btn-inflation-nominal');
+        const btnReal = document.getElementById('btn-inflation-real');
+
+        btnNominal.addEventListener('click', () => {
+            state.inflationMode = 'nominal';
+            btnNominal.className = 'px-3 py-1.5 rounded-md font-bold bg-indigo-600 text-white shadow';
+            btnReal.className = 'px-3 py-1.5 rounded-md font-bold text-slate-400 hover:text-white transition-all ml-1';
+            updateUI();
+        });
+
+        btnReal.addEventListener('click', () => {
+            state.inflationMode = 'real';
+            btnReal.className = 'px-3 py-1.5 rounded-md font-bold bg-indigo-600 text-white shadow ml-1';
+            btnNominal.className = 'px-3 py-1.5 rounded-md font-bold text-slate-400 hover:text-white transition-all';
+            updateUI();
+        });
+
+        const btnAveraged = document.getElementById('btn-view-averaged');
+        const btnPaycheck = document.getElementById('btn-view-paycheck');
+
+        btnAveraged.addEventListener('click', () => {
+            state.viewMode = 'averaged';
+            btnAveraged.className = 'px-3 py-1.5 rounded-md font-bold bg-indigo-600 text-white shadow';
+            btnPaycheck.className = 'px-3 py-1.5 rounded-md font-bold text-slate-400 hover:text-white transition-all ml-1';
+            updateUI();
+        });
+
+        btnPaycheck.addEventListener('click', () => {
+            state.viewMode = 'paycheck';
+            btnPaycheck.className = 'px-3 py-1.5 rounded-md font-bold bg-indigo-600 text-white shadow ml-1';
+            btnAveraged.className = 'px-3 py-1.5 rounded-md font-bold text-slate-400 hover:text-white transition-all';
+            updateUI();
+        });
+
+        const tabYearly = document.getElementById('tab-yearly');
+        const tabMonthly = document.getElementById('tab-monthly');
+        const tableYearly = document.getElementById('table-yearly-view');
+        const tableMonthly = document.getElementById('table-monthly-view');
+        const filterContainer = document.getElementById('monthly-filter-container');
+
+        tabYearly.addEventListener('click', () => {
+            state.currentTab = 'yearly';
+            tabYearly.className = 'px-4 py-2 font-black border-b-2 border-indigo-500 text-white transition-all';
+            tabMonthly.className = 'px-4 py-2 font-black border-b-2 border-transparent text-slate-400 hover:text-white transition-all';
+            tableYearly.classList.remove('hidden');
+            tableMonthly.classList.add('hidden');
+            filterContainer.classList.add('hidden');
+        });
+
+        tabMonthly.addEventListener('click', () => {
+            state.currentTab = 'monthly';
+            tabMonthly.className = 'px-4 py-2 font-black border-b-2 border-indigo-500 text-white transition-all';
+            tabYearly.className = 'px-4 py-2 font-black border-b-2 border-transparent text-slate-400 hover:text-white transition-all';
+            tableMonthly.classList.remove('hidden');
+            tableYearly.classList.add('hidden');
+            filterContainer.classList.remove('hidden');
+        });
+
+        const sliderFont = document.getElementById('slider-table-font');
+        sliderFont.addEventListener('input', (e) => {
+            state.tableFontSize = parseInt(e.target.value);
+            document.getElementById('label-table-font').textContent = `${state.tableFontSize}px`;
+            updateUI();
+        });
+
+        const btnLayoutFit = document.getElementById('btn-layout-fit');
+        const btnLayoutScroll = document.getElementById('btn-layout-scroll');
+
+        btnLayoutFit.addEventListener('click', () => {
+            state.tableLayoutMode = 'fit';
+            btnLayoutFit.className = "p-2 rounded bg-indigo-600 text-white font-bold text-center border border-indigo-500 transition-colors";
+            btnLayoutScroll.className = "p-2 rounded bg-slate-950 text-slate-400 font-bold text-center border border-slate-800 transition-colors";
+            updateUI();
+        });
+
+        btnLayoutScroll.addEventListener('click', () => {
+            state.tableLayoutMode = 'scroll';
+            btnLayoutScroll.className = "p-2 rounded bg-indigo-600 text-white font-bold text-center border border-indigo-500 transition-colors";
+            btnLayoutFit.className = "p-2 rounded bg-slate-950 text-slate-400 font-bold text-center border border-slate-800 transition-colors";
+            updateUI();
+        });
+
+        document.getElementById('btn-generate-share').addEventListener('click', handleGenerateShareLink);
+        
+        document.getElementById('btn-copy-manual').addEventListener('click', () => {
+            const urlVal = document.getElementById('input-share-url').value;
+            if (urlVal) {
+                const success = copyToClipboard(urlVal);
+                if (success) {
+                    showToast("網址已成功複製！");
+                } else {
+                    showToast("複製失敗，請手動複製文字框內的網址。", "error");
+                }
+            } else {
+                showToast("請先點選上方按鈕產生網址。", "error");
+            }
+        });
+
+        const modal = document.getElementById('modal-guide');
+        const btnOpenGuide = document.getElementById('btn-open-guide');
+        const btnCloseX = document.getElementById('btn-close-modal');
+        const btnCloseFooter = document.getElementById('btn-close-modal-footer');
+        const btnCopyCodeDirect = document.getElementById('btn-copy-code-direct');
+
+        btnOpenGuide.addEventListener('click', () => {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        });
+
+        const closeModalFunc = () => {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        btnCloseX.addEventListener('click', closeModalFunc);
+        btnCloseFooter.addEventListener('click', closeModalFunc);
+
+        btnCopyCodeDirect.addEventListener('click', () => {
+            const fullHtmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const success = copyToClipboard(fullHtmlContent);
+            if (success) {
+                showToast("全站 HTML 程式碼複製成功！現在可以去貼上儲存為 index.html 了！");
+            } else {
+                showToast("複製失敗，請在編輯器（Editor）手動選取全選並複製。", "error");
+            }
+        });
+    }
+
+    // 初始化啟動
+    window.onload = function() {
+        setupEventListeners();
+        loadStateFromURL(); // 先載入 URL 參數 (若有)
+        balanceSliders('0050'); // 同步滑塊、觸發計算並渲染 UI
+    };
+</script>
+
+</body>
+</html>
